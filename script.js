@@ -11,11 +11,3 @@ function showItems() {
 
 window.addEventListener('scroll', showItems);
 showItems();
-
-document.getElementById('demoBtn').addEventListener('click', () => {
-  document.getElementById('features').scrollIntoView({ behavior: 'smooth' });
-});
-
-document.getElementById('roadmapBtn').addEventListener('click', () => {
-  document.getElementById('versions').scrollIntoView({ behavior: 'smooth' });
-});

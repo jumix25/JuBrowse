@@ -1,7 +1,7 @@
 {
   "name": "jubrowse-6",
-  "version": "6.0.0-beta.1",
-  "description": "JuBrowse 6.0 Beta - JuGroup desktop browser prototype",
+  "version": "6.0.0",
+  "description": "JuBrowse 6.0 - JuGroup desktop browser",
   "main": "src/main.js",
   "author": "JuGroup",
   "license": "UNLICENSED",
@@ -15,13 +15,13 @@
   },
   "build": {
     "appId": "tech.jugroup.jubrowse6",
-    "productName": "JuBrowse 6.0 Beta",
+    "productName": "JuBrowse 6.0",
     "files": ["src/**/*", "package.json"],
     "directories": {"output": "release"},
-    "artifactName": "JuBrowse-6.0-beta-${os}-${arch}.${ext}",
-    "win": {"target": ["nsis"]},
-    "mac": {"target": ["dmg", "zip"]},
-    "linux": {"target": ["AppImage"]},
+    "artifactName": "JuBrowse-6.0-${os}-${arch}.${ext}",
+    "win": {"target": ["nsis"], "icon": "build/icon.ico"},
+    "mac": {"target": ["dmg", "zip"], "icon": "build/icon.icns"},
+    "linux": {"target": ["AppImage"], "icon": "build/icons"},
     "nsis": {"oneClick": false, "allowToChangeInstallationDirectory": true}
   }
 }

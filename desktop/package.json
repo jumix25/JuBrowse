@@ -1,7 +1,7 @@
 {
   "name": "jubrowse-6",
-  "version": "6.0.0",
-  "description": "JuBrowse 6.0 - JuGroup desktop browser",
+  "version": "6.1.0",
+  "description": "JuBrowse 6.1 - JuGroup desktop browser mit JuAcc",
   "main": "src/main.js",
   "author": "JuGroup",
   "license": "UNLICENSED",
@@ -15,13 +15,54 @@
   },
   "build": {
     "appId": "tech.jugroup.jubrowse6",
-    "productName": "JuBrowse 6.0",
-    "files": ["src/**/*", "package.json"],
-    "directories": {"output": "release"},
-    "artifactName": "JuBrowse-6.0-${os}-${arch}.${ext}",
-    "win": {"target": ["nsis"], "icon": "build/icon.ico"},
-    "mac": {"target": ["dmg", "zip"], "icon": "build/icon.icns"},
-    "linux": {"target": ["AppImage"], "icon": "build/icons"},
-    "nsis": {"oneClick": false, "allowToChangeInstallationDirectory": true}
+    "productName": "JuBrowse 6.1",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "artifactName": "JuBrowse-6.1-${os}-${arch}.${ext}",
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "icon": "build/icon.icns"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "icon": "build/icons"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "protocols": [
+      {
+        "name": "JuBrowse",
+        "schemes": [
+          "jubrowse"
+        ],
+        "role": "Editor"
+      },
+      {
+        "name": "Web-Adresse",
+        "schemes": [
+          "http",
+          "https"
+        ],
+        "role": "Viewer"
+      }
+    ]
   }
 }

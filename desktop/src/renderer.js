@@ -17,3 +17,23 @@ function ticTacToe(){const board=Array(16).fill(''),wrap=document.createElement(
 function game2048(){let board,score=0;const wrap=document.createElement('div'),grid=document.createElement('div'),info=document.createElement('p'),reset=document.createElement('button');wrap.className='game2048';grid.className='board2048';reset.textContent='Neu starten';function spawn(){const empty=[];board.forEach((v,i)=>{if(!v)empty.push(i)});if(empty.length){const i=empty[Math.floor(Math.random()*empty.length)];board[i]=Math.random()<.9?2:4}}function draw(){grid.replaceChildren();board.forEach(v=>{const c=document.createElement('div');c.className='tile v'+(v||0);c.textContent=v||'';grid.append(c)});info.textContent='Punkte: '+score+' · Mit Pfeiltasten oder WASD spielen'}function init(){board=Array(16).fill(0);score=0;spawn();spawn();draw()}function move(dir){let moved=false;for(let line=0;line<4;line++){let ids=Array.from({length:4},(_,j)=>dir==='left'?line*4+j:dir==='right'?line*4+3-j:dir==='up'?j*4+line:(3-j)*4+line);let vals=ids.map(i=>board[i]).filter(Boolean),out=[];for(let j=0;j<vals.length;j++){if(vals[j]===vals[j+1]){out.push(vals[j]*2);score+=vals[j]*2;j++}else out.push(vals[j])}while(out.length<4)out.push(0);ids.forEach((id,j)=>{if(board[id]!==out[j])moved=true;board[id]=out[j]})}if(moved){spawn();draw()}}function key(e){const k=e.key.toLowerCase(),d={'arrowleft':'left','a':'left','arrowright':'right','d':'right','arrowup':'up','w':'up','arrowdown':'down','s':'down'}[k];if(d){e.preventDefault();move(d)}}window.addEventListener('keydown',key);reset.onclick=init;wrap.append(info,grid,reset);$('game').replaceChildren(wrap);gameCleanup=()=>window.removeEventListener('keydown',key);init()}
 function snake(){const c=document.createElement('p');c.textContent='Snake ist noch nicht spielbar und wird später ergänzt.';$('game').replaceChildren(c)}
 (async()=>{s=await window.ju.readSettings();bg=s.background||'';$('theme').value=s.theme||'dark';$('host').value=s.homelabHost||'';apply();render()})();
+/* ---------- JuAcc ---------- */
+(function(){
+  const open = document.getElementById('juacc-open');
+  const share = document.getElementById('juacc-share');
+  const label = document.getElementById('juacc-name');
+  if (!open || !window.ju || !window.ju.openJuacc) return;
+
+  open.onclick = () => window.ju.openJuacc();
+  share.onclick = () => window.ju.shareTab();
+  share.disabled = true;
+
+  window.ju.onJuacc(state => {
+    open.classList.toggle('on', !!state.signedIn);
+    label.textContent = state.signedIn ? (state.displayName || 'JuAcc') : 'Anmelden';
+    open.title = state.signedIn
+      ? 'JuAcc · ' + state.devices + ' weiteres Gerät/weitere Geräte'
+      : 'Bei JuAcc anmelden';
+    share.disabled = !state.signedIn;
+  });
+})();

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>JuAcc</title>
+<style>
+/* Farben und Schrift aus styles.css der Beta 2 – das Fenster soll aussehen,
+   als haette es immer dazugehoert. */
+:root{
+  --bg:#101116;--panel:#1a1b23;--text:#f5f5f7;--muted:#9699a8;
+  --line:#30313d;--accent:#7664ff;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--panel);color:var(--text);font-size:14px;
+  border:1px solid var(--line);border-radius:16px;overflow:hidden;user-select:none;
+}
+.head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);-webkit-app-region:drag}
+.logo{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;
+  background:linear-gradient(140deg,#7f65ff,#121b4d 72%);box-shadow:0 0 0 1px #9b8cff;position:relative;flex:none}
+.logo:before{content:"";position:absolute;inset:3px;border:2px solid #aebcff;border-radius:50%}
+.logo span{font-size:20px;font-style:italic;color:#fff;z-index:1;text-shadow:1px 1px #6353d8}
+.head strong{flex:1;font-size:14px}
+.head small{font-size:11px;color:#b7adff}
+.x{-webkit-app-region:no-drag;background:none;border:none;color:var(--muted);font-size:17px;cursor:pointer;padding:0 4px}
+.x:hover{color:var(--text)}
+.body{padding:16px}
+p{color:var(--muted);margin:0 0 16px;line-height:1.5}
+
+/* Der Anmelde-Knopf – genau diese Form ist vorgegeben. */
+.ju-login{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:9px;
+  background:#101016;color:#fff;border:1px solid #26262f;border-radius:14px;
+  padding:16px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;
+}
+.ju-login:hover{border-color:var(--accent)}
+.ju-login:disabled{opacity:.55;cursor:default}
+.ju-login .mark{font-weight:800;letter-spacing:-.04em}
+
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--text);
+  border-radius:10px;padding:9px 12px;font:inherit;font-size:13px}
+button:hover{border-color:var(--accent)}
+.row{display:flex;gap:8px}
+.row button{flex:1}
+
+.user{display:flex;align-items:center;gap:11px;margin-bottom:16px}
+.avatar{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;
+  font-weight:700;overflow:hidden;background:linear-gradient(140deg,#7f65ff,#121b4d 72%);box-shadow:0 0 0 1px #9b8cff}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.trunc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mail{color:var(--muted);font-size:12px}
+h2{font-size:11px;letter-spacing:2px;color:#b7adff;font-weight:800;margin:18px 0 9px}
+.dev{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);
+  border-radius:12px;padding:10px 12px;margin-bottom:7px}
+.dev .grow{flex:1;min-width:0}
+.dev small{color:var(--muted);font-size:12px;display:block}
+.pill{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:7px;padding:4px 8px}
+.note{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 13px;
+  font-size:12.5px;line-height:1.5;margin-bottom:14px}
+.note.bad{border-color:#7a3450;background:#2a1520}
+.note.ok{border-color:#2f6a4d;background:#13251d}
+details{margin-top:14px}
+summary{color:var(--muted);font-size:12px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:hover{color:var(--text)}
+input{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);
+  border-radius:10px;padding:10px;font:inherit;font-size:13px;margin:9px 0;user-select:text}
+input:focus{outline:none;border-color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="head">
+  <b class="logo"><span>J</span></b>
+  <strong>JuAcc <small>JuGroup</small></strong>
+  <button class="x" id="close" aria-label="Schliessen">✕</button>
+</div>
+<div class="body" id="body">Laden …</div>
+
+<script>
+const body = document.getElementById("body");
+document.getElementById("close").onclick = () => window.juacc.close();
+document.addEventListener("keydown", e => { if (e.key === "Escape") window.juacc.close(); });
+
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c =>
+  ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+const initials = name => String(name || "?").split(/[\s@._-]+/).filter(Boolean)
+  .slice(0, 2).map(p => p[0].toUpperCase()).join("");
+
+function ago(time) {
+  if (!time) return "noch nie";
+  const s = Math.max(0, Math.round((Date.now() - time) / 1000));
+  if (s < 90) return "gerade aktiv";
+  if (s < 3600) return "vor " + Math.round(s / 60) + " Min.";
+  if (s < 86400) return "vor " + Math.round(s / 3600) + " Std.";
+  return "vor " + Math.round(s / 86400) + " Tagen";
+}
+
+function note(state) {
+  if (state.message) {
+    return '<div class="note ' + (state.messageType === "error" ? "bad" : "ok") + '">'
+      + esc(state.message) + "</div>";
+  }
+  if (state.sync && state.sync.rulesMissing) {
+    return '<div class="note bad">Anmeldung steht. Verlauf und Tab-Sharing warten noch '
+      + "auf die Firestore-Regeln im JuAcc-Projekt.</div>";
+  }
+  return "";
+}
+
+function renderOut(state) {
+  body.innerHTML = note(state)
+    + "<p>Melde dich mit deinem JuGroup-Konto an. JuBrowse sieht dein Passwort nie – "
+    + "die Anmeldung läuft im Browser über JuAcc.</p>"
+    + '<button class="ju-login" id="login"' + (state.busy ? " disabled" : "") + '>'
+    + '<span class="mark">Ju</span> '
+    + (state.busy ? "Warte auf JuAcc …" : "Mit JuAcc anmelden") + "</button>"
+    + "<details" + (state.busy ? " open" : "") + ">"
+    + "<summary>Code von Hand einfügen</summary>"
+    + '<input id="code" placeholder="juacc_code aus der Adresszeile" spellcheck="false">'
+    + '<button id="redeem" style="width:100%">Code einlösen</button></details>';
+
+  document.getElementById("login").onclick = () => window.juacc.login();
+
+  const code = document.getElementById("code");
+  const redeem = () => window.juacc.redeem(code.value);
+  document.getElementById("redeem").onclick = redeem;
+  code.onkeydown = e => { if (e.key === "Enter") redeem(); };
+}
+
+function renderIn(state) {
+  const account = state.account;
+  const name = account.displayName || account.email || account.uid;
+  const others = (state.devices || []).filter(d => !d.isSelf);
+  const sendable = Boolean(state.tab && state.tab.url) && !state.sync.rulesMissing;
+
+  const list = others.length
+    ? others.map(d =>
+        '<div class="dev"><div class="grow"><div class="trunc">' + esc(d.name) + "</div>"
+        + "<small>" + esc(d.platform) + " · " + esc(ago(d.lastSeen)) + "</small></div>"
+        + '<button class="send" data-id="' + esc(d.id) + '"'
+        + (sendable ? "" : " disabled") + ">Senden</button></div>").join("")
+    : '<p style="margin:0">Noch kein zweites Gerät. Melde dich dort mit demselben '
+      + "JuAcc an – es erscheint hier von selbst.</p>";
+
+  body.innerHTML = note(state)
+    + '<div class="user"><div class="avatar">'
+    + (account.photoUrl ? '<img src="' + esc(account.photoUrl) + '" alt="">' : esc(initials(name)))
+    + '</div><div class="grow" style="min-width:0">'
+    + '<div class="trunc" style="font-weight:600">' + esc(name) + "</div>"
+    + '<div class="mail trunc">' + esc(account.email) + "</div></div></div>"
+    + (state.sync.rulesMissing ? "" :
+        "<h2>DIESEN TAB SENDEN AN</h2>"
+        + (sendable ? "" : '<p style="margin:0 0 9px;font-size:12.5px">Öffne zuerst einen Tab.</p>')
+        + list)
+    + "<h2>DIESES GERÄT</h2>"
+    + '<div class="dev"><div class="grow trunc">' + esc(account.device.name) + "</div>"
+    + '<span class="pill">' + esc(account.device.platform) + "</span></div>"
+    + '<div class="row" style="margin-top:16px">'
+    + '<button id="portal">Account verwalten</button>'
+    + '<button id="logout">Abmelden</button></div>';
+
+  body.querySelectorAll(".send").forEach(b => {
+    b.onclick = () => window.juacc.send(b.dataset.id);
+  });
+  document.getElementById("portal").onclick = () => window.juacc.portal();
+  document.getElementById("logout").onclick = () => window.juacc.logout();
+}
+
+window.juacc.onState(state => {
+  if (state.account.signedIn) renderIn(state); else renderOut(state);
+  requestAnimationFrame(() => window.juacc.height(document.body.scrollHeight));
+});
+</script>
+</body>
+</html>
